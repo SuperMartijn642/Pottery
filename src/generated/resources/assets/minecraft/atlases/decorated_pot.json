@@ -26,11 +26,11 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "pottery:patterns/lime/snort_pottery_pattern"
+      "resource": "pottery:patterns/lime/howl_pottery_pattern"
     },
     {
       "type": "minecraft:single",
-      "resource": "pottery:patterns/lime/howl_pottery_pattern"
+      "resource": "pottery:patterns/lime/snort_pottery_pattern"
     },
     {
       "type": "minecraft:single",
@@ -62,11 +62,11 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "pottery:patterns/magenta/snort_pottery_pattern"
+      "resource": "pottery:patterns/magenta/flow_pottery_pattern"
     },
     {
       "type": "minecraft:single",
-      "resource": "pottery:patterns/magenta/flow_pottery_pattern"
+      "resource": "pottery:patterns/magenta/snort_pottery_pattern"
     },
     {
       "type": "minecraft:single",
@@ -82,11 +82,11 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "pottery:patterns/brown/snort_pottery_pattern"
+      "resource": "pottery:patterns/brown/explorer_pottery_pattern"
     },
     {
       "type": "minecraft:single",
-      "resource": "pottery:patterns/brown/explorer_pottery_pattern"
+      "resource": "pottery:patterns/brown/snort_pottery_pattern"
     },
     {
       "type": "minecraft:single",
@@ -1050,11 +1050,11 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "pottery:patterns/purple/angler_pottery_pattern"
+      "resource": "pottery:patterns/purple/prize_pottery_pattern"
     },
     {
       "type": "minecraft:single",
-      "resource": "pottery:patterns/purple/prize_pottery_pattern"
+      "resource": "pottery:patterns/purple/angler_pottery_pattern"
     },
     {
       "type": "minecraft:single",
@@ -1134,11 +1134,11 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "pottery:patterns/red/burn_pottery_pattern"
+      "resource": "pottery:patterns/red/howl_pottery_pattern"
     },
     {
       "type": "minecraft:single",
-      "resource": "pottery:patterns/red/howl_pottery_pattern"
+      "resource": "pottery:patterns/red/burn_pottery_pattern"
     },
     {
       "type": "minecraft:single",
