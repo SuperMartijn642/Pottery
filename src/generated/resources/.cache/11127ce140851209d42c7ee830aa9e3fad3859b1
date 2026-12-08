@@ -1,6 +1,6 @@
-// 26.3-rc-2	2026-09-15T10:21:26.5767295	Core Lib Generators
+// 26.4	2026-12-08T18:51:01.6557034	Core Lib Generators
 cb069aef9903353cba6c42e0ca72daafd934eafd assets/minecraft/atlases/blocks.json
-8826c3f175b2e366bb0bd612e0e9d3d795c68fd4 assets/minecraft/atlases/decorated_pot.json
+271a4c9ad82382e6f6a10787ee3f6630cf7b7cf2 assets/minecraft/atlases/decorated_pot.json
 18e23a82d99d6700819f6cd105a85201fbd12cfe assets/pottery/blockstates/base_pot_black.json
 90399d71aef5accc5363511dd5272a128d967534 assets/pottery/blockstates/base_pot_blank.json
 72d20d8c89fb37c238c2df777f1f530f4a4b57a7 assets/pottery/blockstates/base_pot_blue.json
