@@ -9,28 +9,11 @@
             {
               "conditions": [
                 {
-                  "predicate": {
-                    "items": "#minecraft:breaks_decorated_pots"
+                  "block": "pottery:small_pot_blank",
+                  "properties": {
+                    "cracked": "true"
                   },
-                  "condition": "minecraft:match_tool"
-                },
-                {
-                  "term": {
-                    "predicate": {
-                      "predicates": {
-                        "minecraft:enchantments": [
-                          {
-                            "enchantment": "minecraft:silk_touch",
-                            "levels": {
-                              "min": 1
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "condition": "minecraft:match_tool"
-                  },
-                  "condition": "minecraft:inverted"
+                  "condition": "minecraft:block_state_property"
                 }
               ],
               "name": "minecraft:sherds",
