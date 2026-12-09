@@ -1,12 +1,19 @@
 package com.supermartijn642.pottery.content;
 
+import com.mojang.serialization.Dynamic;
 import com.supermartijn642.core.block.BaseBlockEntity;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.datafix.DataFixers;
+import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -140,8 +147,18 @@ public class PotBlockEntity extends BaseBlockEntity implements RandomizableConta
     @Override
     protected void readData(ValueInput input){
         this.decorations = input.read("sherds", PotDecorations.CODEC).orElse(PotDecorations.EMPTY);
-        if(!this.tryLoadLootTable(input))
-            this.items = input.read("items", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        if(!this.tryLoadLootTable(input)){
+            CompoundTag itemsTag = input.read("items", CompoundTag.CODEC).orElse(null);
+            if(itemsTag != null && itemsTag.contains("Count"))
+                this.items = ItemStack.CODEC.parse(input.lookup().createSerializationContext(NbtOps.INSTANCE), fixLegacyItemStack(itemsTag)).result().orElse(ItemStack.EMPTY);
+            else
+                this.items = input.read("items", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        }
+    }
+
+    private static Tag fixLegacyItemStack(CompoundTag tag){
+        // Pots from 1.20.4 and older store the stack in the old format with 'Count' and 'tag'
+        return DataFixers.getDataFixer().update(References.ITEM_STACK, new Dynamic<Tag>(NbtOps.INSTANCE, tag), 3465, SharedConstants.getCurrentVersion().dataVersion().version()).getValue();
     }
 
     @Override
