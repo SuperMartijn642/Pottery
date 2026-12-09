@@ -142,7 +142,7 @@ public class PotBlockEntity extends BaseBlockEntity implements RandomizableConta
 
     @Override
     protected void readData(CompoundTag data){
-        this.decorations = data.contains("sherds") ? PotDecorations.CODEC.decode(NbtOps.INSTANCE, data.get("sherds")).getOrThrow().getFirst() : PotDecorations.EMPTY;
+        this.decorations = data.read("sherds", PotDecorations.CODEC).orElse(PotDecorations.EMPTY);
         if(!this.tryLoadLootTable(data))
             this.items = data.getCompound("items").flatMap(t -> ItemStack.parse(CommonUtils.getRegistryAccess(), t)).orElse(ItemStack.EMPTY);
     }
