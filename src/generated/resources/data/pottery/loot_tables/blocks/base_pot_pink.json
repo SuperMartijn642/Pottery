@@ -9,10 +9,22 @@
             {
               "conditions": [
                 {
-                  "predicate": {
-                    "tag": "minecraft:breaks_decorated_pots"
-                  },
-                  "condition": "minecraft:match_tool"
+                  "terms": [
+                    {
+                      "predicate": {
+                        "tag": "minecraft:breaks_decorated_pots"
+                      },
+                      "condition": "minecraft:match_tool"
+                    },
+                    {
+                      "block": "pottery:base_pot_pink",
+                      "properties": {
+                        "cracked": "true"
+                      },
+                      "condition": "minecraft:block_state_property"
+                    }
+                  ],
+                  "condition": "minecraft:any_of"
                 },
                 {
                   "term": {
