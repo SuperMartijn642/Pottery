@@ -11,10 +11,22 @@
               "type": "minecraft:dynamic",
               "conditions": [
                 {
-                  "condition": "minecraft:match_tool",
-                  "predicate": {
-                    "tag": "minecraft:breaks_decorated_pots"
-                  }
+                  "condition": "minecraft:any_of",
+                  "terms": [
+                    {
+                      "condition": "minecraft:match_tool",
+                      "predicate": {
+                        "tag": "minecraft:breaks_decorated_pots"
+                      }
+                    },
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "pottery:wide_pot_light_blue",
+                      "properties": {
+                        "cracked": "true"
+                      }
+                    }
+                  ]
                 },
                 {
                   "condition": "minecraft:inverted",
