@@ -105,6 +105,8 @@ public class PotBlock extends BaseBlock implements EntityHoldingBlock, SimpleWat
                 if(!(entity instanceof PotBlockEntity))
                     return InteractionFeedback.CONSUME;
                 PotDecorations decorations = ((PotBlockEntity)entity).getDecorations();
+                ItemStack stored = ((PotBlockEntity)entity).getTheItem();
+                ((PotBlockEntity)entity).setTheItem(ItemStack.EMPTY);
                 if(this.type == PotType.DEFAULT && color == PotColor.BLANK){
                     BlockState newState = Blocks.DECORATED_POT.defaultBlockState()
                         .setValue(HORIZONTAL_FACING, state.getValue(HORIZONTAL_FACING))
@@ -114,6 +116,7 @@ public class PotBlock extends BaseBlock implements EntityHoldingBlock, SimpleWat
                     entity = level.getBlockEntity(pos);
                     if(entity instanceof DecoratedPotBlockEntity){
                         ((DecoratedPotBlockEntity)entity).decorations = decorations;
+                        ((DecoratedPotBlockEntity)entity).setTheItem(stored);
                         entity.setChanged();
                         level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
                     }
@@ -124,8 +127,11 @@ public class PotBlock extends BaseBlock implements EntityHoldingBlock, SimpleWat
                         .setValue(WATERLOGGED, state.getValue(WATERLOGGED));
                     level.setBlock(pos, newState, Block.UPDATE_ALL);
                     entity = level.getBlockEntity(pos);
-                    if(entity instanceof PotBlockEntity)
+                    if(entity instanceof PotBlockEntity){
                         ((PotBlockEntity)entity).updateDecorations(decorations);
+                        ((PotBlockEntity)entity).setTheItem(stored);
+                        entity.setChanged();
+                    }
                 }
 
                 if(!player.isCreative()){
