@@ -562,11 +562,11 @@
     },
     {
       "type": "minecraft:single",
-      "resource": "pottery:patterns/purple/prize_pottery_pattern"
+      "resource": "pottery:patterns/purple/angler_pottery_pattern"
     },
     {
       "type": "minecraft:single",
-      "resource": "pottery:patterns/purple/angler_pottery_pattern"
+      "resource": "pottery:patterns/purple/prize_pottery_pattern"
     },
     {
       "type": "minecraft:single",
