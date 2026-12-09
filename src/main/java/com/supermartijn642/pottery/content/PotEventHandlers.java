@@ -79,14 +79,19 @@ public class PotEventHandlers {
                 if(!(entity instanceof DecoratedPotBlockEntity))
                     return InteractionResult.CONSUME;
                 DecoratedPotBlockEntity.Decorations decorations = ((DecoratedPotBlockEntity)entity).getDecorations();
+                ItemStack stored = ((Container)entity).getItem(0);
+                ((Container)entity).setItem(0, ItemStack.EMPTY);
                 BlockState newState = PotType.DEFAULT.getBlock(color).defaultBlockState()
                     .setValue(PotBlock.HORIZONTAL_FACING, state.getValue(PotBlock.HORIZONTAL_FACING))
                     .setValue(PotBlock.CRACKED, state.getValue(PotBlock.CRACKED))
                     .setValue(PotBlock.WATERLOGGED, state.getValue(PotBlock.WATERLOGGED));
                 level.setBlock(pos, newState, Block.UPDATE_ALL);
                 entity = level.getBlockEntity(pos);
-                if(entity instanceof PotBlockEntity)
+                if(entity instanceof PotBlockEntity){
                     ((PotBlockEntity)entity).updateDecorations(decorations);
+                    ((PotBlockEntity)entity).setItem(0, stored);
+                    entity.setChanged();
+                }
 
                 if(!player.isCreative()){
                     stack = stack.copy();
