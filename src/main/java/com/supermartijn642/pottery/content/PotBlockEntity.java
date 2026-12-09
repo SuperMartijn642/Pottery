@@ -1,15 +1,20 @@
 package com.supermartijn642.pottery.content;
 
+import com.mojang.serialization.Dynamic;
 import com.supermartijn642.core.CommonUtils;
 import com.supermartijn642.core.block.BaseBlockEntity;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.datafix.DataFixers;
+import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -154,7 +159,12 @@ public class PotBlockEntity extends BaseBlockEntity implements RandomizableConta
     protected void readData(CompoundTag data){
         this.decorations = PotDecorations.load(data);
         if(!this.tryLoadLootTable(data))
-            this.items = data.contains("items", Tag.TAG_COMPOUND) ? ItemStack.parseOptional(CommonUtils.getRegistryAccess(), data.getCompound("items")) : ItemStack.EMPTY;
+            this.items = data.contains("items", Tag.TAG_COMPOUND) ? ItemStack.parseOptional(CommonUtils.getRegistryAccess(), data.getCompound("items").contains("Count") ? fixLegacyItemStack(data.getCompound("items")) : data.getCompound("items")) : ItemStack.EMPTY;
+    }
+
+    private static CompoundTag fixLegacyItemStack(CompoundTag tag){
+        // Pots from 1.20.4 and older store the stack in the old format with 'Count' and 'tag'
+        return (CompoundTag)DataFixers.getDataFixer().update(References.ITEM_STACK, new Dynamic<Tag>(NbtOps.INSTANCE, tag), 3465, SharedConstants.getCurrentVersion().getDataVersion().getVersion()).getValue();
     }
 
     @Override
