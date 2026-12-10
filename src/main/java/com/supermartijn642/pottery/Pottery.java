@@ -1,5 +1,6 @@
 package com.supermartijn642.pottery;
 
+import com.mojang.logging.LogUtils;
 import com.supermartijn642.core.CommonUtils;
 import com.supermartijn642.core.item.CreativeItemGroup;
 import com.supermartijn642.core.registry.GeneratorRegistrationHandler;
@@ -11,6 +12,7 @@ import com.supermartijn642.pottery.content.PotType;
 import com.supermartijn642.pottery.generators.*;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.fml.common.Mod;
+import org.slf4j.Logger;
 
 /**
  * Created 27/11/2023 by SuperMartijn642
@@ -19,6 +21,7 @@ import net.minecraftforge.fml.common.Mod;
 public class Pottery {
 
     public static final String MODID = "pottery";
+    public static final Logger LOGGER = LogUtils.getLogger();
 
     public static final CreativeItemGroup ITEM_GROUP = CreativeItemGroup.create(MODID, () -> PotType.DEFAULT.getItem(PotColor.WHITE))
         .filler(consumer -> {
@@ -51,7 +54,6 @@ public class Pottery {
 
     public static void registerGenerators(){
         GeneratorRegistrationHandler handler = GeneratorRegistrationHandler.get(MODID);
-        handler.addGenerator(PotteryAtlasSourceGenerator::new);
         handler.addGenerator(PotteryBlockStateGenerator::new);
         handler.addGenerator(PotteryLanguageGenerator::new);
         handler.addGenerator(PotteryLootTableGenerator::new);
