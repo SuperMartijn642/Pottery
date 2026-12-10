@@ -1,3 +1,11 @@
+### Pottery 1.1.0
+- Pottery sherds from other mods are now colored on dyed pots
+- Added Turkish translations (thanks to RuyaSavascisi!)
+- Added Brazilian Portuguese translations (thanks to McThaWeb!)
+- Fixed dyeing a pot dropping the items stored in it
+- Fixed pots not shattering when broken by arrows or tridents
+- Fixed pot patterns and colors not showing with ModernFix's dynamic resources
+
 ### Pottery 1.0.2
 - Fixed particles behaving weirdly near decorated pots
 
