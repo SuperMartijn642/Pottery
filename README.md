@@ -87,3 +87,8 @@ For future content, upcoming mods, and discussion, feel free to join the SuperMa
 
 ## Legal stuff
 Pottery is the property of SuperMartijn642 and is protected under copyright law and may not be altered or reuploaded without direct permission from SuperMartijn642.
+
+![Separator](https://imgur.com/kDK5Crb.png)
+
+### AI use
+Some bug fixes and features in this mod are made with the help of AI. Every change is reviewed by me before it is released.
