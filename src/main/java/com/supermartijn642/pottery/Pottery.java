@@ -48,7 +48,6 @@ public class Pottery implements ModInitializer {
 
     public static void registerGenerators(){
         GeneratorRegistrationHandler handler = GeneratorRegistrationHandler.get(MODID);
-        handler.addGenerator(PotteryAtlasSourceGenerator::new);
         handler.addGenerator(PotteryBlockStateGenerator::new);
         //noinspection Convert2MethodRef
         handler.addGenerator(cache -> new PotteryItemInfoGenerator(cache));
