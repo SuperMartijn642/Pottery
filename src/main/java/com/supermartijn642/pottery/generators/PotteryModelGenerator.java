@@ -35,7 +35,7 @@ public class PotteryModelGenerator extends ModelGenerator {
                         .particleTexture("#base");
                 // Item model
                 this.model("item/" + type.getIdentifier(color))
-                    .parent("block/" + type.getIdentifier() + "/" + type.getIdentifier(color));
+                    .parent("minecraft", "item/decorated_pot");
             }
         }
     }
