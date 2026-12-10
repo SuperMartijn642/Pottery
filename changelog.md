@@ -1,2 +1,11 @@
+### Pottery 1.1.0
+- Pottery sherds from other mods are now colored on dyed pots
+- Added Turkish translations (thanks to RuyaSavascisi!)
+- Added Brazilian Portuguese translations (thanks to McThaWeb!)
+- Fixed pots losing stored items and enchantments when upgrading from Minecraft 1.20.4 or older
+- Fixed dyeing a pot dropping the items stored in it
+- Fixed items in decorated pots getting lost when upgrading worlds from Minecraft 1.20.1 or 1.20.2
+- Fixed pots losing their sherds when upgrading a world from Minecraft 1.20.4 or older
+
 ### Pottery 1.0.2
 - Initial release of Pottery for Minecraft 1.21.6 & 1.21.7
