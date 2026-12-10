@@ -2,21 +2,19 @@ package com.supermartijn642.pottery.content;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import com.supermartijn642.core.ClientUtils;
 import com.supermartijn642.core.render.CustomBlockEntityRenderer;
-import net.fabricmc.fabric.api.renderer.v1.render.RenderLayerHelper;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.EmptyBlockAndTintGetter;
-import net.minecraft.world.level.Level;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Created 27/12/2023 by SuperMartijn642
@@ -36,9 +34,19 @@ public class PotBlockRenderer implements CustomBlockEntityRenderer<PotBlockEntit
             //noinspection DataFlowIssue
             state.wobble = (entity.getLevel().getGameTime() - entity.wobbleStartedAtTick + context.partialTicks()) / wobbleStyle.duration;
         state.facing = entity.getFacing();
-        state.pos = entity.getBlockPos();
-        state.blockState = entity.getBlockState();
-        state.level = entity.getLevel();
+        state.regularQuads.clear();
+        state.patternQuads.clear();
+        BlockState blockState = entity.getBlockState();
+        PotBlock block = (PotBlock)blockState.getBlock();
+        PotModelHelper.collectQuads(
+            block.getType(),
+            block.getColor(),
+            blockState.getValue(PotBlock.HORIZONTAL_FACING),
+            entity.getDecorations(),
+            state.regularQuads::add,
+            state.patternQuads::add,
+            RandomSource.create(blockState.getSeed(entity.getBlockPos()))
+        );
     }
 
     @Override
@@ -66,21 +74,14 @@ public class PotBlockRenderer implements CustomBlockEntityRenderer<PotBlockEntit
             cullFaces = false;
         }
 
-        // Render the regular block
-        BlockRenderDispatcher blockRenderer = ClientUtils.getBlockRenderer();
-        BlockStateModel model = blockRenderer.getBlockModel(state.blockState);
+        // Render the block
         ModelFeatureRenderer.CrumblingOverlay breakingOverlay = context.breakingOverlay();
-        output.submitBlockStateModel(
+        PotModelHelper.submitQuads(
             poseStack,
-            RenderLayerHelper::getEntityBlockLayer,
-            model,
-            1, 1, 1,
+            output,
+            state.regularQuads, state.patternQuads,
             context.packedLight(),
-            breakingOverlay == null ? OverlayTexture.NO_OVERLAY : breakingOverlay.progress(),
-            0,
-            state.level == null ? EmptyBlockAndTintGetter.INSTANCE : state.level,
-            state.pos,
-            state.blockState
+            breakingOverlay == null ? OverlayTexture.NO_OVERLAY : breakingOverlay.progress()
         );
 
         poseStack.popPose();
@@ -90,10 +91,6 @@ public class PotBlockRenderer implements CustomBlockEntityRenderer<PotBlockEntit
         private DecoratedPotBlockEntity.WobbleStyle wobbleStyle;
         private float wobble;
         private Direction facing;
-        private BlockPos pos;
-        private BlockState blockState;
-
-        // TODO remove this once Fabric has alternative for supplying context to block models
-        private Level level;
+        private final List<BakedQuad> regularQuads = new ArrayList<>(), patternQuads = new ArrayList<>(4);
     }
 }
