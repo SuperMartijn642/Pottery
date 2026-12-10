@@ -7,15 +7,12 @@ import com.supermartijn642.core.util.Triple;
 import com.supermartijn642.pottery.Pottery;
 import com.supermartijn642.pottery.content.PotColor;
 import com.supermartijn642.pottery.content.PotType;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.forgespi.language.IModFileInfo;
 
 import javax.imageio.ImageIO;
-import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.awt.image.ColorModel;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -54,20 +51,6 @@ public class PotteryTextureGenerator extends ResourceGenerator {
                 }
             }
         }
-
-        // Pattern textures
-        for(PotColor color : PotColor.values()){
-            if(color == PotColor.BLANK)
-                continue;
-            BuiltInRegistries.DECORATED_POT_PATTERN.holders()
-                .filter(holder -> holder.key().location().getNamespace().equals("minecraft"))
-                .map(holder -> holder.value().assetId().withPrefix("entity/decorated_pot/"))
-                .forEach(texture -> {
-                    String to = "patterns/" + color.getIdentifier() + "/" + texture.getPath().substring(texture.getPath().lastIndexOf('/') + 1);
-                    this.hueShifts.add(Triple.of(texture, to, color));
-                    this.cache.trackToBeGeneratedResource(ResourceType.ASSET, this.modid, "textures", to, ".png");
-                });
-        }
     }
 
     @Override
@@ -98,23 +81,9 @@ public class PotteryTextureGenerator extends ResourceGenerator {
     }
 
     private static void hueShiftImage(BufferedImage image, PotColor color){
-        float[] hsb = new float[3];
-        ColorModel colorModel = ColorModel.getRGBdefault();
         for(int x = 0; x < image.getWidth(); x++){
-            for(int y = 0; y < image.getHeight(); y++){
-                int rgb = image.getRGB(x, y);
-                if(colorModel.getAlpha(rgb) == 0)
-                    continue;
-                Color.RGBtoHSB(colorModel.getRed(rgb), colorModel.getGreen(rgb), colorModel.getBlue(rgb), hsb);
-                hsb[0] += color.getHueShift() / 360f;
-                hsb[0] %= 1;
-                hsb[1] *= color.getSaturationShift() / 100f;
-                hsb[1] = Math.max(0, Math.min(1, hsb[1]));
-                hsb[2] *= 1 + color.getBrightnessShift() / 100f;
-                hsb[2] = Math.max(0, Math.min(1, hsb[2]));
-                rgb = Color.HSBtoRGB(hsb[0], hsb[1], hsb[2]);
-                image.setRGB(x, y, rgb);
-            }
+            for(int y = 0; y < image.getHeight(); y++)
+                image.setRGB(x, y, color.shiftColor(image.getRGB(x, y)));
         }
     }
 

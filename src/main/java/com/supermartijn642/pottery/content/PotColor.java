@@ -1,14 +1,10 @@
 package com.supermartijn642.pottery.content;
 
 import com.supermartijn642.pottery.Pottery;
-import net.minecraft.client.renderer.Sheets;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.block.entity.DecoratedPotPattern;
-import net.minecraft.world.level.block.entity.DecoratedPotPatterns;
 
 import java.util.Locale;
 import java.util.function.Supplier;
@@ -73,15 +69,106 @@ public enum PotColor {
         return this.dyeIngredient.get();
     }
 
-    public ResourceLocation getPatternLocation(ResourceKey<DecoratedPotPattern> key){
-        ResourceLocation texture = Sheets.DECORATED_POT_MATERIALS.get(key).texture();
+    public ResourceLocation getPatternLocation(ResourceLocation pattern){
         if(this == BLANK)
-            return texture;
+            return pattern.withPrefix("entity/decorated_pot/");
 
-        if(key.location().getNamespace().equals("minecraft"))
-            return ResourceLocation.fromNamespaceAndPath(Pottery.MODID, "patterns/" + this.getIdentifier() + "/" + texture.getPath().substring(texture.getPath().lastIndexOf('/') + 1));
+        return ResourceLocation.fromNamespaceAndPath(Pottery.MODID, "patterns/" + this.getIdentifier() + "/" + pattern.getNamespace() + "/" + pattern.getPath());
+    }
 
-        return texture;
+    public int shiftColor(int argb){
+        if((argb >>> 24) == 0)
+            return argb;
+        float[] hsb = rgbToHsb((argb >> 16) & 0xff, (argb >> 8) & 0xff, argb & 0xff);
+        hsb[0] += this.hueShift / 360f;
+        hsb[0] %= 1;
+        hsb[1] *= this.saturationShift / 100f;
+        hsb[1] = Math.max(0, Math.min(1, hsb[1]));
+        hsb[2] *= 1 + this.brightnessShift / 100f;
+        hsb[2] = Math.max(0, Math.min(1, hsb[2]));
+        return hsbToRgb(hsb[0], hsb[1], hsb[2]);
+    }
+
+    public static boolean isClayColor(int argb){
+        if((argb >>> 24) == 0)
+            return false;
+        return isClayColor(rgbToHsb((argb >> 16) & 0xff, (argb >> 8) & 0xff, argb & 0xff));
+    }
+
+    private static boolean isClayColor(float[] hsb){
+        boolean hue = hsb[0] <= 0.11f || hsb[0] >= 0.97f;
+        return hue && hsb[1] >= 0.1f && hsb[1] <= 0.9f && hsb[2] >= 0.1f;
+    }
+
+    private static float[] rgbToHsb(int r, int g, int b){
+        int max = Math.max(r, Math.max(g, b));
+        int min = Math.min(r, Math.min(g, b));
+        float brightness = max / 255f;
+        float saturation = max == 0 ? 0 : (max - min) / (float)max;
+        float hue;
+        if(saturation == 0)
+            hue = 0;
+        else{
+            float redc = (max - r) / (float)(max - min);
+            float greenc = (max - g) / (float)(max - min);
+            float bluec = (max - b) / (float)(max - min);
+            if(r == max)
+                hue = bluec - greenc;
+            else if(g == max)
+                hue = 2 + redc - bluec;
+            else
+                hue = 4 + greenc - redc;
+            hue /= 6;
+            if(hue < 0)
+                hue += 1;
+        }
+        return new float[]{hue, saturation, brightness};
+    }
+
+    private static int hsbToRgb(float hue, float saturation, float brightness){
+        int r = 0, g = 0, b = 0;
+        if(saturation == 0)
+            r = g = b = (int)(brightness * 255 + 0.5f);
+        else{
+            float h = (hue - (float)Math.floor(hue)) * 6;
+            float f = h - (float)Math.floor(h);
+            float p = brightness * (1 - saturation);
+            float q = brightness * (1 - saturation * f);
+            float t = brightness * (1 - saturation * (1 - f));
+            switch((int)h){
+                case 0 -> {
+                    r = (int)(brightness * 255 + 0.5f);
+                    g = (int)(t * 255 + 0.5f);
+                    b = (int)(p * 255 + 0.5f);
+                }
+                case 1 -> {
+                    r = (int)(q * 255 + 0.5f);
+                    g = (int)(brightness * 255 + 0.5f);
+                    b = (int)(p * 255 + 0.5f);
+                }
+                case 2 -> {
+                    r = (int)(p * 255 + 0.5f);
+                    g = (int)(brightness * 255 + 0.5f);
+                    b = (int)(t * 255 + 0.5f);
+                }
+                case 3 -> {
+                    r = (int)(p * 255 + 0.5f);
+                    g = (int)(q * 255 + 0.5f);
+                    b = (int)(brightness * 255 + 0.5f);
+                }
+                case 4 -> {
+                    r = (int)(t * 255 + 0.5f);
+                    g = (int)(p * 255 + 0.5f);
+                    b = (int)(brightness * 255 + 0.5f);
+                }
+                case 5 -> {
+                    r = (int)(brightness * 255 + 0.5f);
+                    g = (int)(p * 255 + 0.5f);
+                    b = (int)(q * 255 + 0.5f);
+                }
+            }
+        }
+        return 0xff000000 | r << 16 | g << 8 | b;
     }
 
     public static DyeColor dyeForColor(PotColor color){
