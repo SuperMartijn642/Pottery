@@ -4,4 +4,5 @@ accessible field net/minecraft/world/item/crafting/ShapedRecipe pattern Lnet/min
 accessible field net/minecraft/world/item/crafting/ShapedRecipe result Lnet/minecraft/world/item/ItemStackTemplate;
 accessible field net/minecraft/world/item/crafting/ShapedRecipePattern ingredientCount I
 accessible field net/minecraft/world/level/block/entity/DecoratedPotBlockEntity decorations Lnet/minecraft/world/level/block/entity/PotDecorations;
+accessible field net/minecraft/client/renderer/texture/atlas/SpriteSources ID_MAPPER Lnet/minecraft/util/ExtraCodecs$LateBoundIdMapper;
 
