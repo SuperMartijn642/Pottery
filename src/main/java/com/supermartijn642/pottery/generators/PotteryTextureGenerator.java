@@ -7,13 +7,11 @@ import com.supermartijn642.core.util.Triple;
 import com.supermartijn642.pottery.Pottery;
 import com.supermartijn642.pottery.content.PotColor;
 import com.supermartijn642.pottery.content.PotType;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforgespi.language.IModFileInfo;
 
 import javax.imageio.ImageIO;
-import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.awt.image.ColorModel;
 import java.io.ByteArrayOutputStream;
@@ -23,7 +21,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
 
 /**
  * Created 27/11/2023 by SuperMartijn642
@@ -55,24 +52,6 @@ public class PotteryTextureGenerator extends ResourceGenerator {
                 }
             }
         }
-
-        // Pattern textures
-        for(PotColor color : PotColor.values()){
-            if(color == PotColor.BLANK)
-                continue;
-            Stream.concat(
-                    ResourceGenerator.registryAccess.lookupOrThrow(Registries.DECORATED_POT_PATTERN).listElements()
-                        .filter(holder -> holder.key().identifier().getNamespace().equals("minecraft"))
-                        .map(holder -> holder.value().assetId()),
-                    Stream.of(Identifier.withDefaultNamespace("decorated_pot_side"))
-                )
-                .map(id -> id.withPrefix("entity/decorated_pot/"))
-                .forEach(texture -> {
-                    String to = "patterns/" + color.getIdentifier() + "/" + texture.getPath().substring(texture.getPath().lastIndexOf('/') + 1);
-                    this.hueShifts.add(Triple.of(texture, to, color));
-                    this.cache.trackToBeGeneratedResource(ResourceType.ASSET, this.modid, "textures", to, ".png");
-                });
-        }
     }
 
     @Override
@@ -103,22 +82,13 @@ public class PotteryTextureGenerator extends ResourceGenerator {
     }
 
     private static void hueShiftImage(BufferedImage image, PotColor color){
-        float[] hsb = new float[3];
         ColorModel colorModel = ColorModel.getRGBdefault();
         for(int x = 0; x < image.getWidth(); x++){
             for(int y = 0; y < image.getHeight(); y++){
                 int rgb = image.getRGB(x, y);
                 if(colorModel.getAlpha(rgb) == 0)
                     continue;
-                Color.RGBtoHSB(colorModel.getRed(rgb), colorModel.getGreen(rgb), colorModel.getBlue(rgb), hsb);
-                hsb[0] += color.getHueShift() / 360f;
-                hsb[0] %= 1;
-                hsb[1] *= color.getSaturationShift() / 100f;
-                hsb[1] = Math.max(0, Math.min(1, hsb[1]));
-                hsb[2] *= 1 + color.getBrightnessShift() / 100f;
-                hsb[2] = Math.max(0, Math.min(1, hsb[2]));
-                rgb = Color.HSBtoRGB(hsb[0], hsb[1], hsb[2]);
-                image.setRGB(x, y, rgb);
+                image.setRGB(x, y, 0xff000000 | color.shiftColor(rgb));
             }
         }
     }
