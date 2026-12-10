@@ -6,12 +6,17 @@ import com.supermartijn642.core.ClientUtils;
 import com.supermartijn642.core.render.CustomBlockEntityRenderer;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Created 27/12/2023 by SuperMartijn642
@@ -50,8 +55,14 @@ public class PotBlockRenderer implements CustomBlockEntityRenderer<PotBlockEntit
         // Render the regular block
         BlockRenderDispatcher blockRenderer = ClientUtils.getBlockRenderer();
         BlockState state = entity.getBlockState();
-        BakedModel model = blockRenderer.getBlockModel(state);
-        blockRenderer.getModelRenderer().tesselateBlock(entity.getLevel(), model, state, entity.getBlockPos(), poseStack, bufferSource.getBuffer(ItemBlockRenderTypes.getChunkRenderType(state)), cullFaces, RANDOM_SOURCE, state.getSeed(entity.getBlockPos()), combinedOverlay);
+        PotBlock block = (PotBlock)state.getBlock();
+        List<BakedQuad> regularQuads = new ArrayList<>(), patternQuads = new ArrayList<>(4);
+        PotModelHelper.collectQuads(block.getType(), block.getColor(), state.getValue(PotBlock.HORIZONTAL_FACING), entity.getDecorations(), regularQuads::add, patternQuads::add, RANDOM_SOURCE);
+        long seed = state.getSeed(entity.getBlockPos());
+        if(!regularQuads.isEmpty())
+            blockRenderer.getModelRenderer().tesselateBlock(entity.getLevel(), PotModelHelper.createModel(regularQuads), state, entity.getBlockPos(), poseStack, bufferSource.getBuffer(ItemBlockRenderTypes.getChunkRenderType(state)), cullFaces, RANDOM_SOURCE, seed, combinedOverlay);
+        if(!patternQuads.isEmpty())
+            blockRenderer.getModelRenderer().tesselateBlock(entity.getLevel(), PotModelHelper.createModel(patternQuads), state, entity.getBlockPos(), poseStack, bufferSource.getBuffer(RenderType.entitySolid(Sheets.DECORATED_POT_SHEET)), cullFaces, RANDOM_SOURCE, seed, combinedOverlay);
 
         poseStack.popPose();
     }
