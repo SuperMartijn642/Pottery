@@ -9,7 +9,8 @@
     "DecoratedPotBlockMixin"
   ],
   "client": [
-    "DecoratedPotRendererMixin"
+    "DecoratedPotRendererMixin",
+    "SpriteSourcesAccessor"
   ],
   "server": [],
   "injectors": {
