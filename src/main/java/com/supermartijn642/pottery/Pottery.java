@@ -9,7 +9,8 @@ import com.supermartijn642.pottery.content.PotRecipe;
 import com.supermartijn642.pottery.content.PotType;
 import com.supermartijn642.pottery.generators.*;
 import net.fabricmc.api.ModInitializer;
-import net.minecraft.world.item.Items;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Created 27/11/2023 by SuperMartijn642
@@ -17,6 +18,7 @@ import net.minecraft.world.item.Items;
 public class Pottery implements ModInitializer {
 
     public static final String MODID = "pottery";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
 
     public static final CreativeItemGroup ITEM_GROUP = CreativeItemGroup.create(MODID, () -> PotType.DEFAULT.getItem(PotColor.WHITE))
         .filler(consumer -> {
@@ -48,7 +50,6 @@ public class Pottery implements ModInitializer {
 
     public static void registerGenerators(){
         GeneratorRegistrationHandler handler = GeneratorRegistrationHandler.get(MODID);
-        handler.addGenerator(PotteryAtlasSourceGenerator::new);
         handler.addGenerator(PotteryBlockStateGenerator::new);
         //noinspection Convert2MethodRef
         handler.addGenerator(cache -> new PotteryItemInfoGenerator(cache));
