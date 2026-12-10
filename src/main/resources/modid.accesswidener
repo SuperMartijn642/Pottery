@@ -4,3 +4,4 @@ accessible field com/mojang/blaze3d/vertex/VertexFormat offsets Lit/unimi/dsi/fa
 accessible field net/minecraft/world/item/crafting/ShapedRecipe$Serializer CODEC Lcom/mojang/serialization/Codec;
 accessible field net/minecraft/world/item/Item maxStackSize I
 mutable field net/minecraft/world/item/Item maxStackSize I
+accessible method net/minecraft/client/renderer/texture/atlas/SpriteSources register (Ljava/lang/String;Lcom/mojang/serialization/Codec;)Lnet/minecraft/client/renderer/texture/atlas/SpriteSourceType;
