@@ -7,12 +7,16 @@ import com.supermartijn642.core.render.CustomBlockEntityRenderer;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Created 27/12/2023 by SuperMartijn642
@@ -52,7 +56,11 @@ public class PotBlockRenderer implements CustomBlockEntityRenderer<PotBlockEntit
         BlockRenderDispatcher blockRenderer = ClientUtils.getBlockRenderer();
         BlockState state = entity.getBlockState();
         BakedModel model = blockRenderer.getBlockModel(state);
-        blockRenderer.getModelRenderer().tesselateBlock(entity.getLevel(), model, state, entity.getBlockPos(), poseStack, bufferSource.getBuffer(ItemBlockRenderTypes.getChunkRenderType(state)), cullFaces, RANDOM_SOURCE, state.getSeed(entity.getBlockPos()), combinedOverlay);
+        List<BakedQuad> regularQuads = new ArrayList<>();
+        List<BakedQuad> patternQuads = new ArrayList<>();
+        RANDOM_SOURCE.setSeed(state.getSeed(entity.getBlockPos()));
+        PotModelHelper.collectQuads(model, state, ((PotBlock)state.getBlock()).getType(), ((PotBlock)state.getBlock()).getColor(), entity.getFacing(), entity.getDecorations(), regularQuads::add, patternQuads::add, RANDOM_SOURCE);
+        PotModelHelper.submitBlockQuads(entity.getLevel(), state, entity.getBlockPos(), poseStack, bufferSource, regularQuads, patternQuads, ItemBlockRenderTypes.getChunkRenderType(state), cullFaces, RANDOM_SOURCE, combinedOverlay);
 
         poseStack.popPose();
     }
