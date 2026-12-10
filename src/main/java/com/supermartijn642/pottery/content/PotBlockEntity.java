@@ -16,6 +16,7 @@ import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
@@ -27,7 +28,9 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.ticks.ContainerSingleItem;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Created 27/11/2023 by SuperMartijn642
@@ -147,6 +150,16 @@ public class PotBlockEntity extends BaseBlockEntity implements RandomizableConta
     @Override
     protected void readData(ValueInput input){
         this.decorations = input.read("sherds", PotDecorations.CODEC).orElse(PotDecorations.EMPTY);
+        if(this.decorations == PotDecorations.EMPTY){
+            // Older pots store their sherds as a list of items
+            List<ItemStackTemplate> sherds = input.read("sherds", ItemStackTemplate.CODEC.listOf()).orElse(List.of());
+            if(!sherds.isEmpty()){
+                List<Optional<ItemStackTemplate>> sides = new ArrayList<>(4);
+                for(int i = 0; i < 4; i++)
+                    sides.add(i < sherds.size() ? Optional.of(sherds.get(i)) : Optional.empty());
+                this.decorations = new PotDecorations(sides.get(0), sides.get(1), sides.get(2), sides.get(3));
+            }
+        }
         if(!this.tryLoadLootTable(input)){
             CompoundTag itemsTag = input.read("items", CompoundTag.CODEC).orElse(null);
             if(itemsTag != null && itemsTag.contains("Count"))
