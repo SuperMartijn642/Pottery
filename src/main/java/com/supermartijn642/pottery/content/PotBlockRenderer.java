@@ -2,22 +2,16 @@ package com.supermartijn642.pottery.content;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import com.supermartijn642.core.ClientUtils;
 import com.supermartijn642.core.render.CustomBlockEntityRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.RenderTypeHelper;
-import net.minecraftforge.client.model.data.ModelData;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -30,7 +24,6 @@ public class PotBlockRenderer implements CustomBlockEntityRenderer<PotBlockEntit
     public void render(PotBlockEntity entity, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay){
         poseStack.pushPose();
         DecoratedPotBlockEntity.WobbleStyle wobbleStyle = entity.lastWobbleStyle;
-        boolean cullFaces = true;
         if(wobbleStyle != null && entity.hasLevel()){
             float wobble = (entity.getLevel().getGameTime() - entity.wobbleStartedAtTick + partialTicks) / wobbleStyle.duration;
             if(wobble >= 0 && wobble <= 1){
@@ -50,24 +43,30 @@ public class PotBlockRenderer implements CustomBlockEntityRenderer<PotBlockEntit
                 }
                 poseStack.mulPose(Axis.YP.rotationDegrees(facing.toYRot() - 180));
                 poseStack.translate(-0.5, 0.0, -0.5);
-                cullFaces = false;
             }
         }
 
-        // Render the regular block
-        BlockRenderDispatcher blockRenderer = ClientUtils.getBlockRenderer();
+        // Render the block
         BlockState state = entity.getBlockState();
-        BlockStateModel model = blockRenderer.getBlockModel(state);
-        Level level = entity.getLevel();
-        ModelData modelData = level.getModelDataManager().getAt(entity.getBlockPos());
-        modelData = model.getModelData(entity.getLevel(), entity.getBlockPos(), state, ModelData.EMPTY);
-        long seed = state.getSeed(entity.getBlockPos());
-        RANDOM_SOURCE.setSeed(seed);
-        for(ChunkSectionLayer layer : model.getRenderTypes(state, RANDOM_SOURCE, modelData)){
-            RANDOM_SOURCE.setSeed(seed);
-            List<BlockModelPart> parts = model.collectParts(RANDOM_SOURCE, modelData, layer);
-            blockRenderer.getModelRenderer().tesselateBlock(level, parts, state, entity.getBlockPos(), poseStack, bufferSource.getBuffer(RenderTypeHelper.getMovingBlockRenderType(layer)), cullFaces, combinedOverlay);
-        }
+        PotBlock block = (PotBlock)state.getBlock();
+        List<BakedQuad> regularQuads = new ArrayList<>(), patternQuads = new ArrayList<>(4);
+        RANDOM_SOURCE.setSeed(state.getSeed(entity.getBlockPos()));
+        PotModelHelper.collectQuads(
+            block.getType(),
+            block.getColor(),
+            state.getValue(PotBlock.HORIZONTAL_FACING),
+            entity.getDecorations(),
+            regularQuads::add,
+            patternQuads::add,
+            RANDOM_SOURCE
+        );
+        PotModelHelper.submitQuads(
+            poseStack,
+            bufferSource,
+            regularQuads, patternQuads,
+            combinedLight,
+            combinedOverlay
+        );
 
         poseStack.popPose();
     }
