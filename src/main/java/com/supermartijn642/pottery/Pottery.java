@@ -50,7 +50,6 @@ public class Pottery {
 
     public static void registerGenerators(){
         GeneratorRegistrationHandler handler = GeneratorRegistrationHandler.get(MODID);
-        handler.addGenerator(PotteryAtlasSourceGenerator::new);
         handler.addGenerator(PotteryBlockStateGenerator::new);
         handler.addGenerator(PotteryLanguageGenerator::new);
         handler.addGenerator(PotteryLootTableGenerator::new);
