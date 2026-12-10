@@ -76,10 +76,99 @@ public enum PotColor {
         if(this == BLANK)
             return texture;
 
-        if(key.location().getNamespace().equals("minecraft"))
-            return new ResourceLocation(Pottery.MODID, "patterns/" + this.getIdentifier() + "/" + texture.getPath().substring(texture.getPath().lastIndexOf('/') + 1));
+        return new ResourceLocation(Pottery.MODID, "patterns/" + this.getIdentifier() + "/" + texture.getNamespace() + "/" + texture.getPath().substring("entity/decorated_pot/".length()));
+    }
 
-        return texture;
+    public int shiftColor(int argb){
+        int red = argb >> 16 & 255, green = argb >> 8 & 255, blue = argb & 255;
+        float[] hsb = rgbToHsb(red, green, blue);
+        hsb[0] += this.hueShift / 360f;
+        hsb[0] %= 1;
+        hsb[1] *= this.saturationShift / 100f;
+        hsb[1] = Math.max(0, Math.min(1, hsb[1]));
+        hsb[2] *= 1 + this.brightnessShift / 100f;
+        hsb[2] = Math.max(0, Math.min(1, hsb[2]));
+        return hsbToRgb(hsb[0], hsb[1], hsb[2]);
+    }
+
+    public static boolean isClayColor(int argb){
+        float[] hsb = rgbToHsb(argb >> 16 & 255, argb >> 8 & 255, argb & 255);
+        return isClayColor(hsb);
+    }
+
+    private static boolean isClayColor(float[] hsb){
+        return (hsb[0] <= 0.1f || hsb[0] >= 0.95f) && hsb[1] >= 0.2f && hsb[1] <= 0.9f && hsb[2] >= 0.15f;
+    }
+
+    private static float[] rgbToHsb(int red, int green, int blue){
+        int max = Math.max(red, Math.max(green, blue));
+        int min = Math.min(red, Math.min(green, blue));
+        float brightness = max / 255f;
+        float saturation = max != 0 ? (max - min) / (float)max : 0;
+        float hue;
+        if(saturation == 0)
+            hue = 0;
+        else{
+            float redc = (max - red) / (float)(max - min);
+            float greenc = (max - green) / (float)(max - min);
+            float bluec = (max - blue) / (float)(max - min);
+            if(red == max)
+                hue = bluec - greenc;
+            else if(green == max)
+                hue = 2f + redc - bluec;
+            else
+                hue = 4f + greenc - redc;
+            hue /= 6f;
+            if(hue < 0)
+                hue += 1f;
+        }
+        return new float[]{hue, saturation, brightness};
+    }
+
+    private static int hsbToRgb(float hue, float saturation, float brightness){
+        int red = 0, green = 0, blue = 0;
+        if(saturation == 0)
+            red = green = blue = (int)(brightness * 255f + 0.5f);
+        else{
+            float h = (hue - (float)Math.floor(hue)) * 6f;
+            float f = h - (float)Math.floor(h);
+            float p = brightness * (1f - saturation);
+            float q = brightness * (1f - saturation * f);
+            float t = brightness * (1f - saturation * (1f - f));
+            switch((int)h){
+                case 0 -> {
+                    red = (int)(brightness * 255f + 0.5f);
+                    green = (int)(t * 255f + 0.5f);
+                    blue = (int)(p * 255f + 0.5f);
+                }
+                case 1 -> {
+                    red = (int)(q * 255f + 0.5f);
+                    green = (int)(brightness * 255f + 0.5f);
+                    blue = (int)(p * 255f + 0.5f);
+                }
+                case 2 -> {
+                    red = (int)(p * 255f + 0.5f);
+                    green = (int)(brightness * 255f + 0.5f);
+                    blue = (int)(t * 255f + 0.5f);
+                }
+                case 3 -> {
+                    red = (int)(p * 255f + 0.5f);
+                    green = (int)(q * 255f + 0.5f);
+                    blue = (int)(brightness * 255f + 0.5f);
+                }
+                case 4 -> {
+                    red = (int)(t * 255f + 0.5f);
+                    green = (int)(p * 255f + 0.5f);
+                    blue = (int)(brightness * 255f + 0.5f);
+                }
+                case 5 -> {
+                    red = (int)(brightness * 255f + 0.5f);
+                    green = (int)(p * 255f + 0.5f);
+                    blue = (int)(q * 255f + 0.5f);
+                }
+            }
+        }
+        return 0xff000000 | red << 16 | green << 8 | blue;
     }
 
     public static DyeColor dyeForColor(PotColor color){

@@ -1,14 +1,9 @@
 package com.supermartijn642.pottery;
 
 import com.supermartijn642.core.registry.ClientRegistrationHandler;
-import com.supermartijn642.core.render.TextureAtlases;
-import com.supermartijn642.pottery.content.PotBakedModel;
-import com.supermartijn642.pottery.content.PotBlockRenderer;
-import com.supermartijn642.pottery.content.PotColor;
-import com.supermartijn642.pottery.content.PotType;
+import com.supermartijn642.pottery.content.*;
 import net.fabricmc.api.ClientModInitializer;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.level.block.entity.DecoratedPotPatterns;
+import net.minecraft.client.renderer.texture.atlas.SpriteSources;
 
 /**
  * Created 27/11/2023 by SuperMartijn642
@@ -21,17 +16,16 @@ public class PotteryClient implements ClientModInitializer {
         // Register block entity renderers
         for(PotType type : PotType.values())
             handler.registerCustomBlockEntityRenderer(type::getBlockEntityType, PotBlockRenderer::new);
-        // Wrap all the pot models
+        // Wrap all the pot item models and render them with the custom item renderer
         for(PotType type : PotType.values()){
             for(PotColor color : PotColor.values()){
                 if(type == PotType.DEFAULT && color == PotColor.BLANK)
                     continue;
-                handler.registerBlockModelOverwrite(() -> type.getBlock(color), PotBakedModel::new);
+                handler.registerItemModelOverwrite(() -> type.getItem(color), PotBakedModel::new);
+                handler.registerCustomItemRenderer(() -> type.getItem(color), PotItemRenderer::new);
             }
         }
-        // Put all decorated pot patterns into the block atlas
-        BuiltInRegistries.DECORATED_POT_PATTERNS.registryKeySet().stream()
-            .map(DecoratedPotPatterns::location)
-            .forEach(texture -> handler.registerAtlasSprite(TextureAtlases.getBlocks(), texture));
+        // Register the colored pattern sprite source
+        ColoredPatternSpriteSource.TYPE = SpriteSources.register(Pottery.MODID + ":colored_patterns", ColoredPatternSpriteSource.CODEC);
     }
 }
