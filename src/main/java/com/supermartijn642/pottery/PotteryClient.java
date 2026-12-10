@@ -1,13 +1,11 @@
 package com.supermartijn642.pottery;
 
 import com.supermartijn642.core.registry.ClientRegistrationHandler;
-import com.supermartijn642.core.render.TextureAtlases;
-import com.supermartijn642.pottery.content.PotBakedModel;
-import com.supermartijn642.pottery.content.PotBlockRenderer;
-import com.supermartijn642.pottery.content.PotColor;
-import com.supermartijn642.pottery.content.PotType;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.level.block.entity.DecoratedPotPatterns;
+import com.supermartijn642.core.render.CustomRendererBakedModelWrapper;
+import com.supermartijn642.pottery.content.*;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.ModLoadingContext;
+import net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent;
 
 /**
  * Created 27/11/2023 by SuperMartijn642
@@ -19,17 +17,16 @@ public class PotteryClient {
         // Register block entity renderers
         for(PotType type : PotType.values())
             handler.registerCustomBlockEntityRenderer(type::getBlockEntityType, PotBlockRenderer::new);
-        // Wrap all the pot models
+        // Register pot item renderers
         for(PotType type : PotType.values()){
             for(PotColor color : PotColor.values()){
                 if(type == PotType.DEFAULT && color == PotColor.BLANK)
                     continue;
-                handler.registerBlockModelOverwrite(() -> type.getBlock(color), PotBakedModel::new);
+                handler.registerItemModelOverwrite(() -> type.getItem(color), CustomRendererBakedModelWrapper::wrap);
+                handler.registerCustomItemRenderer(() -> type.getItem(color), PotItemRenderer::new);
             }
         }
-        // Put all decorated pot patterns into the block atlas
-        BuiltInRegistries.DECORATED_POT_PATTERNS.registryKeySet().stream()
-            .map(DecoratedPotPatterns::location)
-            .forEach(texture -> handler.registerAtlasSprite(TextureAtlases.getBlocks(), texture));
+        // Register colored pattern sprite source
+        ModLoadingContext.get().getActiveContainer().getEventBus().addListener((RegisterSpriteSourceTypesEvent e) -> ColoredPatternSpriteSource.TYPE = e.register(new ResourceLocation(Pottery.MODID, "colored_patterns"), ColoredPatternSpriteSource.CODEC));
     }
 }
