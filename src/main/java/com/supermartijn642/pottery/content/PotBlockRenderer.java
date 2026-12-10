@@ -2,24 +2,17 @@ package com.supermartijn642.pottery.content;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import com.supermartijn642.core.ClientUtils;
 import com.supermartijn642.core.render.CustomBlockEntityRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.world.level.EmptyBlockAndTintGetter;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
-import net.neoforged.neoforge.client.RenderTypeHelper;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -43,12 +36,19 @@ public class PotBlockRenderer implements CustomBlockEntityRenderer<PotBlockEntit
             state.wobble = (entity.getLevel().getGameTime() - entity.wobbleStartedAtTick + context.partialTicks()) / wobbleStyle.duration;
         state.facing = entity.getFacing();
 
-        // Collect model parts here since block model needs world context
-        BlockAndTintGetter level = entity.getLevel() == null ? EmptyBlockAndTintGetter.INSTANCE : entity.getLevel();
-        BlockPos pos = entity.getBlockPos();
-        RANDOM_SOURCE.setSeed(entity.getBlockState().getSeed(pos));
-        BlockStateModel model = ClientUtils.getBlockRenderer().getBlockModel(entity.getBlockState());
-        state.modelParts = model.collectParts(level, pos, entity.getBlockState(), RANDOM_SOURCE);
+        state.regularQuads.clear();
+        state.patternQuads.clear();
+        PotBlock block = (PotBlock)entity.getBlockState().getBlock();
+        RANDOM_SOURCE.setSeed(entity.getBlockState().getSeed(entity.getBlockPos()));
+        PotModelHelper.collectQuads(
+            block.getType(),
+            block.getColor(),
+            entity.getBlockState().getValue(PotBlock.HORIZONTAL_FACING),
+            entity.getDecorations(),
+            state.regularQuads::add,
+            state.patternQuads::add,
+            RANDOM_SOURCE
+        );
     }
 
     @Override
@@ -74,23 +74,12 @@ public class PotBlockRenderer implements CustomBlockEntityRenderer<PotBlockEntit
             poseStack.translate(-0.5, 0.0, -0.5);
         }
 
-        // Render the regular block
+        // Render the block
         ModelFeatureRenderer.CrumblingOverlay breakingOverlay = context.breakingOverlay();
-        output.submitBlockModel(
+        PotModelHelper.submitQuads(
             poseStack,
-            RenderTypeHelper.getEntityRenderType(ChunkSectionLayer.SOLID),
-            new BlockStateModel() {
-                @Override
-                public void collectParts(RandomSource random, List<BlockModelPart> parts){
-                    parts.addAll(state.modelParts);
-                }
-
-                @Override
-                public TextureAtlasSprite particleIcon(){
-                    throw new AssertionError();
-                }
-            },
-            1, 1, 1,
+            output,
+            state.regularQuads, state.patternQuads,
             context.packedLight(),
             breakingOverlay == null ? OverlayTexture.NO_OVERLAY : breakingOverlay.progress(),
             0
@@ -103,6 +92,6 @@ public class PotBlockRenderer implements CustomBlockEntityRenderer<PotBlockEntit
         private DecoratedPotBlockEntity.WobbleStyle wobbleStyle;
         private float wobble;
         private Direction facing;
-        private List<BlockModelPart> modelParts;
+        private final List<BakedQuad> regularQuads = new ArrayList<>(), patternQuads = new ArrayList<>(4);
     }
 }
