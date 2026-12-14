@@ -1,3 +1,5 @@
+## Update to Minecraft 26.4
+
 ### Pottery 1.1.0
 - Pottery sherds from other mods are now colored on dyed pots
 - Added Turkish translations (thanks to RuyaSavascisi!)
@@ -6,8 +8,6 @@
 - Fixed dyeing a pot dropping the items stored in it
 - Fixed items in decorated pots getting lost when upgrading worlds from Minecraft 1.20.1 or 1.20.2
 - Fixed pots losing their sherds when upgrading a world from Minecraft 1.20.4 or older
-
-## Update to Minecraft 26.4
 
 ## Update to Minecraft 26.3
 
