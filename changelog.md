@@ -7,6 +7,8 @@
 - Fixed items in decorated pots getting lost when upgrading worlds from Minecraft 1.20.1 or 1.20.2
 - Fixed pots losing their sherds when upgrading a world from Minecraft 1.20.4 or older
 
+## Update to Minecraft 26.4
+
 ## Update to Minecraft 26.3
 
 ## Update to Minecraft 26.2
