@@ -3,6 +3,7 @@ package com.supermartijn642.pottery.generators;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
+import com.supermartijn642.core.generator.AdvancementGenerator;
 import com.supermartijn642.core.generator.ResourceCache;
 import com.supermartijn642.core.generator.ResourceGenerator;
 import com.supermartijn642.core.generator.ResourceType;
@@ -10,8 +11,12 @@ import com.supermartijn642.core.registry.Registries;
 import com.supermartijn642.pottery.Pottery;
 import com.supermartijn642.pottery.content.PotColor;
 import com.supermartijn642.pottery.content.PotType;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -30,9 +35,11 @@ import java.util.Map;
 public class PotteryRecipeGenerator extends ResourceGenerator {
 
     private final Map<Identifier,RecipeBuilder> recipes = new LinkedHashMap<>();
+    private final Advancements advancements;
 
     public PotteryRecipeGenerator(ResourceCache cache){
         super(Pottery.MODID, cache);
+        this.advancements = new Advancements(this.modid, cache);
     }
 
     @Override
@@ -133,6 +140,10 @@ public class PotteryRecipeGenerator extends ResourceGenerator {
             // Save the recipe
             this.cache.saveJsonResource(ResourceType.DATA, json, location.getNamespace(), "recipe", location.getPath());
         }
+
+        // Generate the recipe unlock advancements
+        this.advancements.generate();
+        this.advancements.save();
     }
 
     private static class RecipeBuilder {
@@ -188,6 +199,29 @@ public class PotteryRecipeGenerator extends ResourceGenerator {
         public RecipeBuilder output(Item output){
             this.output = output;
             return this;
+        }
+    }
+
+    private final class Advancements extends AdvancementGenerator {
+
+        public Advancements(String modid, ResourceCache cache){
+            super(modid, cache);
+        }
+
+        @Override
+        public void generate(){
+            for(Map.Entry<Identifier,RecipeBuilder> entry : PotteryRecipeGenerator.this.recipes.entrySet()){
+                Identifier location = entry.getKey();
+                this.advancement(location.getNamespace(), "recipes/" + location.getPath())
+                    .parent(net.minecraft.data.recipes.RecipeBuilder.ROOT_RECIPE_ADVANCEMENT)
+                    .criterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, location)))
+                    .criterion("recipe_condition", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(ResourceGenerator.registryAccess.lookupOrThrow(net.minecraft.core.registries.Registries.ITEM), ItemTags.DECORATED_POT_INGREDIENTS).build()))
+                    .requirementGroup("has_the_recipe", "recipe_condition")
+                    .icon(entry.getValue().output)
+                    .dontShowToast()
+                    .dontAnnounceToChat()
+                    .rewardRecipe(location);
+            }
         }
     }
 }
