@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
+import com.supermartijn642.core.generator.AdvancementGenerator;
 import com.supermartijn642.core.generator.ResourceCache;
 import com.supermartijn642.core.generator.ResourceGenerator;
 import com.supermartijn642.core.generator.ResourceType;
@@ -12,12 +13,19 @@ import com.supermartijn642.core.registry.Registries;
 import com.supermartijn642.pottery.Pottery;
 import com.supermartijn642.pottery.content.PotColor;
 import com.supermartijn642.pottery.content.PotType;
+import net.minecraft.advancements.predicates.ItemPredicate;
+import net.minecraft.advancements.triggers.InventoryChangeTrigger;
+import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.ItemLike;
 
 import java.util.Arrays;
@@ -31,9 +39,11 @@ import java.util.Map;
 public class PotteryRecipeGenerator extends ResourceGenerator {
 
     private final Map<Identifier,RecipeBuilder> recipes = new LinkedHashMap<>();
+    private final Advancements advancements;
 
     public PotteryRecipeGenerator(ResourceCache cache){
         super(Pottery.MODID, cache);
+        this.advancements = new Advancements(this.modid, cache);
     }
 
     @Override
@@ -134,6 +144,10 @@ public class PotteryRecipeGenerator extends ResourceGenerator {
             // Save the recipe
             this.cache.saveJsonResource(ResourceType.DATA, json, location.getNamespace(), "recipe", location.getPath());
         }
+
+        // Generate the recipe unlock advancements
+        this.advancements.generate();
+        this.advancements.save();
     }
 
     private static class RecipeBuilder {
@@ -194,6 +208,39 @@ public class PotteryRecipeGenerator extends ResourceGenerator {
         public RecipeBuilder output(Item output){
             this.output = output;
             return this;
+        }
+    }
+
+    private final class Advancements extends AdvancementGenerator {
+
+        public Advancements(String modid, ResourceCache cache){
+            super(modid, cache);
+        }
+
+        @Override
+        public void generate(){
+            // The holder owner must be the root registry lookup, wrappers don't count as the same owner when serializing
+            HolderLookup.RegistryLookup<Recipe<?>> recipeLookup = ResourceGenerator.registryAccess.lookupOrThrow(net.minecraft.core.registries.Registries.RECIPE);
+            while(recipeLookup instanceof HolderLookup.RegistryLookup.Delegate<Recipe<?>> delegate)
+                recipeLookup = delegate.parent();
+
+            for(Map.Entry<Identifier,RecipeBuilder> entry : PotteryRecipeGenerator.this.recipes.entrySet()){
+                Identifier location = entry.getKey();
+                this.advancement(location.getNamespace(), "recipes/" + location.getPath())
+                    .parent(net.minecraft.data.recipes.RecipeBuilder.ROOT_RECIPE_ADVANCEMENT)
+                    .criterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(
+                        Holder.Reference.createStandAlone(
+                            recipeLookup,
+                            ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, location)
+                        )
+                    ))
+                    .criterion("recipe_condition", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(ResourceGenerator.registryAccess.lookupOrThrow(net.minecraft.core.registries.Registries.ITEM), ItemTags.DECORATED_POT_INGREDIENTS).build()))
+                    .requirementGroup("has_the_recipe", "recipe_condition")
+                    .icon(entry.getValue().output)
+                    .dontShowToast()
+                    .dontAnnounceToChat()
+                    .rewardRecipe(location);
+            }
         }
     }
 }
