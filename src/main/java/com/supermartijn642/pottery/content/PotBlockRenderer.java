@@ -75,15 +75,19 @@ public class PotBlockRenderer implements CustomBlockEntityRenderer<PotBlockEntit
         }
 
         // Render the block
-        ModelFeatureRenderer.CrumblingOverlay breakingOverlay = context.breakingOverlay();
         PotModelHelper.submitQuads(
             poseStack,
             output,
             state.regularQuads, state.patternQuads,
             context.packedLight(),
-            breakingOverlay == null ? OverlayTexture.NO_OVERLAY : breakingOverlay.progress(),
+            OverlayTexture.NO_OVERLAY,
             0
         );
+
+        // Render the cracks
+        ModelFeatureRenderer.CrumblingOverlay breakingOverlay = context.breakingOverlay();
+        if(breakingOverlay != null)
+            PotModelHelper.submitBreakingQuads(poseStack, output, state.regularQuads, state.patternQuads, breakingOverlay.progress());
 
         poseStack.popPose();
     }
