@@ -143,6 +143,17 @@ public class PotModelHelper {
         }
     }
 
+    public static void submitBreakingQuads(PoseStack poseStack, SubmitNodeCollector output, List<BakedQuad> regularQuads, List<BakedQuad> patternQuads, int progress){
+        List<BlockStateModelPart> parts = new ArrayList<>(2);
+        if(!regularQuads.isEmpty())
+            parts.add(new DummyBlockStateModelPart(regularQuads));
+        if(!patternQuads.isEmpty())
+            parts.add(new DummyBlockStateModelPart(patternQuads));
+        // Submit after the pot itself, so the depth test hides the cracks on quads behind the patterns
+        if(!parts.isEmpty())
+            output.order(1).submitBreakingBlockModel(poseStack, parts, progress);
+    }
+
     private record DummyBlockStateModelPart(List<BakedQuad> quads, Material.Baked particleSprite, int flags) implements BlockStateModelPart {
         DummyBlockStateModelPart(List<BakedQuad> quads){
             int flags = 0;
