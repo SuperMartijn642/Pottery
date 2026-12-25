@@ -1,17 +1,23 @@
 package com.supermartijn642.pottery.content;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.supermartijn642.core.ClientUtils;
 import com.supermartijn642.pottery.Pottery;
 import net.minecraft.client.model.geom.builders.UVPair;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.AtlasIds;
@@ -114,5 +120,17 @@ public class PotModelHelper {
                     vertexConsumer.putBulkData(pose, quad, 1, 1, 1, 1, lightCoords, overlayCoords);
             });
         }
+    }
+
+    public static void submitBreakingQuads(PoseStack poseStack, SubmitNodeCollector output, List<BakedQuad> regularQuads, List<BakedQuad> patternQuads, int progress){
+        RenderType renderType = ModelBakery.DESTROY_TYPES.get(progress);
+        output.order(1).submitCustomGeometry(poseStack, renderType, (pose, ignored) -> {
+            // Use the crumbling buffer, as it is drawn after the pot itself, so the depth test hides the cracks on quads behind the patterns
+            VertexConsumer vertexConsumer = new SheetedDecalTextureGenerator(ClientUtils.getMinecraft().renderBuffers().crumblingBufferSource().getBuffer(renderType), pose, 1);
+            for(BakedQuad quad : regularQuads)
+                vertexConsumer.putBulkData(pose, quad, 1, 1, 1, 1, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+            for(BakedQuad quad : patternQuads)
+                vertexConsumer.putBulkData(pose, quad, 1, 1, 1, 1, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        });
     }
 }
