@@ -1,3 +1,9 @@
+### Pottery 1.1.1
+- Fixed pot recipes not unlocking in the recipe book until crafted
+- Fixed missing dependency screen not showing when Core Lib or Config Lib is outdated
+- Fixed pots turning red and not showing cracks when being mined
+- Fixed crash on startup with Forge 67.0.6 and newer
+
 ## Update to Minecraft 26.4
 
 ### Pottery 1.1.0
