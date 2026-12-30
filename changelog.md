@@ -1,3 +1,7 @@
+### Pottery 1.1.1
+- Fixed pot recipes not unlocking in the recipe book until crafted
+- Fixed missing dependency screen not showing when Core Lib or Config Lib is outdated
+
 ### Pottery 1.1.0
 - Pottery sherds from other mods are now colored on dyed pots
 - Added Turkish translations (thanks to RuyaSavascisi!)
