@@ -1,3 +1,6 @@
+### Pottery 1.1.1
+- Fixed pot recipes not unlocking in the recipe book until crafted
+
 ### Pottery 1.1.0
 - Pottery sherds from other mods are now colored on dyed pots
 - Added Turkish translations (thanks to RuyaSavascisi!)
