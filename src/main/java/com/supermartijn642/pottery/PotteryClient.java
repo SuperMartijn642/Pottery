@@ -15,7 +15,7 @@ import net.minecraftforge.registries.RegisterEvent;
  */
 public class PotteryClient {
 
-    public static void register(){
+    public static void register(FMLJavaModLoadingContext context){
         ClientRegistrationHandler handler = ClientRegistrationHandler.get(Pottery.MODID);
         // Register block entity renderers
         for(PotType type : PotType.values())
@@ -23,7 +23,6 @@ public class PotteryClient {
         // Register pot item model
         handler.registerSpecialModelRenderer("decorated_pot", PotSpecialModelRenderer.CODEC);
         // Register colored pattern sprite source
-        //noinspection removal
-        RegisterEvent.getBus(FMLJavaModLoadingContext.get().getModBusGroup()).addListener((RegisterEvent e) -> e.register(BuiltInClientRegistries.SPRITE_SOURCE_TYPE.key(), Identifier.fromNamespaceAndPath(Pottery.MODID, "colored_patterns"), () -> ColoredPatternSpriteSource.CODEC));
+        RegisterEvent.getBus(context.getModBusGroup()).addListener((RegisterEvent e) -> e.register(BuiltInClientRegistries.SPRITE_SOURCE_TYPE.key(), Identifier.fromNamespaceAndPath(Pottery.MODID, "colored_patterns"), () -> ColoredPatternSpriteSource.CODEC));
     }
 }

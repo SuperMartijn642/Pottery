@@ -10,6 +10,7 @@ import com.supermartijn642.pottery.content.PotRecipe;
 import com.supermartijn642.pottery.content.PotType;
 import com.supermartijn642.pottery.generators.*;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -31,13 +32,13 @@ public class Pottery {
             }
         });
 
-    public Pottery(){
+    public Pottery(FMLJavaModLoadingContext context){
         PotEventHandlers.registerListeners();
 
         PotteryConfig.init();
         register();
         if(CommonUtils.getEnvironmentSide().isClient())
-            PotteryClient.register();
+            PotteryClient.register(context);
         registerGenerators();
     }
 
