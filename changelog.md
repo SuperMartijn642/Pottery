@@ -1,3 +1,7 @@
+### Pottery 1.1.1
+- Fixed pot recipes not unlocking in the recipe book until crafted
+- Fixed pots turning red and not showing cracks when being mined
+
 ### Pottery 1.1.0
 - Pottery sherds from other mods are now colored on dyed pots
 - Added Turkish translations (thanks to RuyaSavascisi!)
